@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة كازينو الميريلاند | 5 قاعات أفراح ومناسبات</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-overlay-top: rgba(15, 23, 42, 0.88);
+      --bg-overlay-bottom: rgba(15, 23, 42, 0.94);
+      --current-bg-image: none;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(var(--bg-overlay-top), var(--bg-overlay-bottom)),
+        var(--current-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #f8fafc;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 20px;
+        z-index: 9999;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden bg-slate-900/95 backdrop-blur border-b border-slate-800 p-4 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">
+        <i class="fa-solid fa-champagne-glasses"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-white text-base leading-tight" id="brandNameMobile">كازينو الميريلاند</h1>
+        <span class="text-xs text-amber-400">إدارة 5 قاعات متكاملة</span>
+      </div>
+    </div>
+    <button onclick="toggleSidebar()" class="text-slate-300 hover:text-amber-400 p-2 text-xl">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed inset-y-0 right-0 z-50 w-72 bg-slate-900/95 backdrop-blur border-l border-slate-800 transform translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 flex flex-col justify-between">
+    <div>
+      <!-- Brand -->
+      <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-amber-500/20">
+            <i class="fa-solid fa-champagne-glasses"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-white text-lg leading-tight" id="brandNameDesktop">كازينو الميريلاند</h1>
+            <p class="text-xs text-amber-400 font-semibold">مجمع 5 قاعات أفراح</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Menu Links -->
+      <nav class="p-4 space-y-1.5">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-right font-bold transition bg-amber-500 text-slate-950">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>تقارير المجمع والقاعات</span>
+        </button>
+        <button onclick="switchTab('bookings')" id="nav-bookings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-right font-semibold text-slate-300 hover:bg-slate-800 transition">
+          <i class="fa-solid fa-calendar-check w-5 text-center"></i>
+          <span>حجوزات القاعات الـ 5</span>
+        </button>
+        <button onclick="switchTab('payments')" id="nav-payments" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-right font-semibold text-slate-300 hover:bg-slate-800 transition">
+          <i class="fa-solid fa-money-bill-wave w-5 text-center"></i>
+          <span>الدفعات والأقساط</span>
+        </button>
+        <button onclick="switchTab('contracts')" id="nav-contracts" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-right font-semibold text-slate-300 hover:bg-slate-800 transition">
+          <i class="fa-solid fa-file-contract w-5 text-center"></i>
+          <span>إصدار الفواتير والعقود</span>
+        </button>
+        <button onclick="switchTab('clients')" id="nav-clients" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-right font-semibold text-slate-300 hover:bg-slate-800 transition">
+          <i class="fa-solid fa-users w-5 text-center"></i>
+          <span>إدارة العملاء (CRM)</span>
+        </button>
+        <button onclick="switchTab('alerts')" id="nav-alerts" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-right font-semibold text-slate-300 hover:bg-slate-800 transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-bell w-5 text-center"></i>
+            <span>تنبيهات ومواعيد تلقائية</span>
+          </div>
+          <span id="alertBadge" class="bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-right font-semibold text-slate-300 hover:bg-slate-800 transition">
+          <i class="fa-solid fa-gear w-5 text-center"></i>
+          <span>إعدادات القاعات والخلفيات</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Quick New Booking Button -->
+    <div class="p-4 border-t border-slate-800">
+      <button onclick="openBookingModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
+        <i class="fa-solid fa-plus-circle"></i>
+        <span>حجز جديد في الميريلاند</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 md:p-8 overflow-y-auto max-w-full">
+
+    <!-- ==================== 1. DASHBOARD & REPORTS ==================== -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">تقارير كازينو الميريلاند (5 قاعات)</h2>
+          <p class="text-slate-300 text-sm">متابعة الإيرادات، الأقساط المتبقية، وحركة الحجوزات عبر جميع القاعات الخمس</p>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <select id="dashHallFilter" onchange="renderDashboard()" class="bg-slate-800/90 border border-slate-700 text-white px-3 py-2 rounded-xl text-sm font-bold focus:outline-none focus:border-amber-500">
+            <option value="all">كل القاعات (5 قاعات)</option>
+          </select>
+          <button onclick="exportCSV()" class="bg-slate-800/90 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>تصدير Excel</span>
+          </button>
+          <button onclick="openBookingModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>حجز جديد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Halls Overview Strip -->
+      <div id="hallsOverviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-slate-300 text-sm font-semibold">إجمالي قيمة العقود</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-sack-dollar"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-white" id="kpiTotalRevenue">0 ج.م</div>
+          <div class="text-xs text-slate-400 mt-1" id="kpiTotalBookings">0 حجز مسجل</div>
+        </div>
+
+        <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-slate-300 text-sm font-semibold">المحصّل الفعلي (الخزينة)</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-vault"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-emerald-400" id="kpiCollected">0 ج.م</div>
+          <div class="text-xs text-slate-400 mt-1" id="kpiCollectionRate">نسبة التحصيل: 0%</div>
+        </div>
+
+        <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-slate-300 text-sm font-semibold">أقساط متبقية عند العملاء</span>
+            <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-rose-400" id="kpiRemaining">0 ج.م</div>
+          <div class="text-xs text-slate-400 mt-1">مستحقة السداد قبل المناسبات</div>
+        </div>
+
+        <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-slate-300 text-sm font-semibold">الحفلات المؤكدة</span>
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-champagne-glasses"></i>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-sky-400" id="kpiConfirmedCount">0 حفلة</div>
+          <div class="text-xs text-slate-400 mt-1" id="kpiPendingCount">0 حجز بأقساط متبقية</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl">
+          <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-amber-400"></i>
+            <span>مقارنة الإيرادات والمحصّل بين قاعات الميريلاند</span>
+          </h3>
+          <div class="h-64">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl">
+          <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-amber-400"></i>
+            <span>توزيع الحجوزات على القاعات</span>
+          </h3>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="packagesChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Bookings Summary -->
+      <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-slate-700 flex items-center justify-between">
+          <h3 class="font-bold text-white">أقرب المناسبات القادمة في الكازينو</h3>
+          <button onclick="switchTab('bookings')" class="text-amber-400 text-sm font-bold hover:underline">عرض الكل</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-900/70 text-slate-400">
+              <tr>
+                <th class="p-4">العميل</th>
+                <th class="p-4">التاريخ</th>
+                <th class="p-4">القاعة والفترة</th>
+                <th class="p-4">الباقة</th>
+                <th class="p-4">المتبقي</th>
+                <th class="p-4">الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="upcomingTableBody" class="divide-y divide-slate-700/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. BOOKINGS & CALENDAR ==================== -->
+    <section id="tab-bookings" class="tab-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">نظم حجوزات القاعات الـ 5 والتقويم الذكي</h2>
+          <p class="text-slate-300 text-sm">يمكنك حجز قاعة معينة في نفس اليوم والفترة دون تعارض مع باقي قاعات الميريلاند</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="calendarHallFilter" onchange="onCalendarHallChange()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-amber-400 focus:outline-none focus:border-amber-500">
+            <option value="all">عرض كل القاعات (5)</option>
+          </select>
+          <button onclick="openBookingModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-5 py-2.5 rounded-xl font-extrabold flex items-center gap-2 transition">
+            <i class="fa-solid fa-calendar-plus"></i>
+            <span>إضافة حجز جديد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Calendar -->
+      <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+          <div class="flex items-center gap-3">
+            <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-lg bg-slate-700 hover:bg-slate-600 flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
+            <h3 id="calendarMonthLabel" class="text-lg font-extrabold text-white min-w-[150px] text-center"></h3>
+            <button onclick="changeMonth(1)" class="w-9 h-9 rounded-lg bg-slate-700 hover:bg-slate-600 flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs font-bold">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> مؤكد بالكامل</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span> حجز مبدئي (عربون)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-600"></span> متاح للحجز</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400 mb-2">
+          <div>السبت</div><div>الأحد</div><div>الإثنين</div><div>الثلاثاء</div><div>الأربعاء</div><div>الخميس</div><div>الجمعة</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- All Bookings Table -->
+      <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-700 flex flex-col sm:flex-row gap-3 justify-between">
+          <input type="text" id="bookingSearch" onkeyup="renderBookings()" placeholder="بحث باسم العميل، الهاتف، القاعة، أو رقم العقد..." class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white w-full sm:w-80 focus:outline-none focus:border-amber-500">
+          <div class="flex flex-wrap gap-2">
+            <select id="bookingFilterHall" onchange="renderBookings()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="all">كل القاعات</option>
+            </select>
+            <select id="bookingFilterStatus" onchange="renderBookings()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="all">كل الحالات</option>
+              <option value="confirmed">مؤكد</option>
+              <option value="deposit">حجز مبدئي (عربون)</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-900/70 text-slate-400">
+              <tr>
+                <th class="p-4">رقم العقد</th>
+                <th class="p-4">العميل</th>
+                <th class="p-4">التاريخ والفترة</th>
+                <th class="p-4">القاعة</th>
+                <th class="p-4">الباقة + الإضافات</th>
+                <th class="p-4">الإجمالي</th>
+                <th class="p-4">المدفوع</th>
+                <th class="p-4">المتبقي</th>
+                <th class="p-4">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody" class="divide-y divide-slate-700/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PAYMENTS & INSTALLMENTS ==================== -->
+    <section id="tab-payments" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-black text-white">إدارة الدفعات والأقساط</h2>
+        <p class="text-slate-300 text-sm">تسجيل الدفعات النقدية والتحويلات (InstaPay / فودافون كاش / بنك) وتحديث رصيد كل حجز فوراً</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl h-fit">
+          <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-emerald-400"></i>
+            <span>تسجيل دفعة / قسط جديد</span>
+          </h3>
+          <form onsubmit="addPayment(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">اختر الحجز / العميل</label>
+              <select id="payBookingId" required onchange="updateSelectedBookingDue()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
+              <p id="selectedBookingDueText" class="text-xs text-amber-400 mt-1 font-bold"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">المبلغ المدفوع (ج.م)</label>
+              <input type="number" id="payAmount" required min="1" placeholder="مثال: 10000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">طريقة الدفع</label>
+              <select id="payMethod" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="كاش (خزينة الميريلاند)">كاش (خزينة الميريلاند)</option>
+                <option value="انستا باي (InstaPay)">انستا باي (InstaPay)</option>
+                <option value="تحويل بنكي">تحويل بنكي</option>
+                <option value="فودافون كاش / محفظة">فودافون كاش / محفظة</option>
+                <option value="فيزا / ماستركارد">فيزا / ماستركارد</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">بيان الدفعة</label>
+              <input type="text" id="payNote" placeholder="مثال: القسط الثاني قبل المناسبة" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+              حفظ الدفعة وإصدار إيصال
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 bg-slate-800/85 backdrop-blur border border-slate-700/80 rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-slate-700 flex items-center justify-between">
+            <h3 class="font-bold text-white">سجل التحصيلات والإيصالات</h3>
+            <span class="text-xs text-slate-400" id="paymentsCountLabel">0 عملية</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-slate-900/70 text-slate-400">
+                <tr>
+                  <th class="p-4">رقم الإيصال</th>
+                  <th class="p-4">العميل والقاعة</th>
+                  <th class="p-4">التاريخ</th>
+                  <th class="p-4">المبلغ</th>
+                  <th class="p-4">الطريقة</th>
+                  <th class="p-4">البيان</th>
+                  <th class="p-4">إيصال</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody" class="divide-y divide-slate-700/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. CONTRACTS & INVOICES ==================== -->
+    <section id="tab-contracts" class="tab-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">إصدار الفواتير والعقود الرسمية</h2>
+          <p class="text-slate-300 text-sm">توليد عقد باسم كازينو الميريلاند موضحاً به القاعة المحجوزة وقيمة التعاقد والمدفوع</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <select id="contractBookingSelect" onchange="renderContractPreview()" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
+          <button onclick="window.print()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-5 py-2.5 rounded-xl font-extrabold flex items-center gap-2 transition">
+            <i class="fa-solid fa-print"></i>
+            <span>طباعة / حفظ PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="printArea" class="bg-white text-slate-900 rounded-2xl p-6 md:p-10 max-w-4xl mx-auto shadow-2xl border border-slate-200">
+        <div class="flex justify-between items-start border-b-2 border-amber-500 pb-6 mb-6">
+          <div>
+            <h1 class="text-2xl font-black text-slate-900" id="printBrandName">كازينو الميريلاند للأفراح والمناسبات</h1>
+            <p class="text-sm text-slate-600 mt-1" id="printBrandAddress">العنوان: مجمع القاعات الرئيسي - الميريلاند</p>
+            <p class="text-sm text-slate-600" id="printBrandPhone">هاتف الإدارة: 01000000000</p>
+          </div>
+          <div class="text-left">
+            <span class="inline-block bg-amber-100 text-amber-900 font-extrabold px-4 py-1.5 rounded-lg text-sm border border-amber-300">عقد حجز وفاتورة رسمية</span>
+            <p class="text-sm font-bold text-slate-700 mt-2">رقم العقد: <span id="cContractNo" class="text-amber-700">#1001</span></p>
+            <p class="text-xs text-slate-500">تاريخ الإصدار: <span id="cIssueDate"></span></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 text-sm">
+          <div>
+            <p class="text-slate-500 text-xs">الطرف الثاني (العميل):</p>
+            <p class="font-extrabold text-base text-slate-900" id="cClientName">-</p>
+            <p class="text-slate-700">رقم الهاتف: <span id="cClientPhone" class="font-bold">-</span></p>
+            <p class="text-slate-700">الرقم القومي: <span id="cClientNid" class="font-bold">-</span></p>
+          </div>
+          <div>
+            <p class="text-slate-500 text-xs">تفاصيل القاعة والمناسبة:</p>
+            <p class="text-slate-700">تاريخ الحفل: <span id="cEventDate" class="font-extrabold text-slate-900">-</span></p>
+            <p class="text-slate-700">القاعة والفترة: <span id="cHallPeriod" class="font-bold">-</span></p>
+            <p class="text-slate-700">عدد المدعوين: <span id="cGuests" class="font-bold">-</span> فرد</p>
+          </div>
+        </div>
+
+        <table class="w-full text-right text-sm border-collapse mb-6">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="p-3 border border-slate-300">البند / الخدمة</th>
+              <th class="p-3 border border-slate-300">التفاصيل</th>
+              <th class="p-3 border border-slate-300 text-left">القيمة (ج.م)</th>
+            </tr>
+          </thead>
+          <tbody id="cItemsBody"></tbody>
+        </table>
+
+        <div class="flex justify-end mb-6">
+          <div class="w-full md:w-72 space-y-2 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="flex justify-between font-bold">
+              <span>إجمالي قيمة العقد:</span>
+              <span id="cTotal">0 ج.م</span>
+            </div>
+            <div class="flex justify-between text-emerald-700 font-bold">
+              <span>إجمالي المدفوع:</span>
+              <span id="cPaid">0 ج.م</span>
+            </div>
+            <div class="flex justify-between text-rose-700 font-black text-base border-t border-slate-300 pt-2">
+              <span>المتبقي للسداد:</span>
+              <span id="cDue">0 ج.م</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-600 space-y-1 border-t border-slate-200 pt-4 mb-8">
+          <p class="font-bold text-slate-800">شروط التعاقد في كازينو الميريلاند:</p>
+          <p>1. يُعتبر الحجز مؤكداً على القاعة المحددة بموجب هذا العقد وسداد العربون، ويُستكمل باقي المبلغ قبل الموعد بـ 7 أيام على الأقل.</p>
+          <p>2. يقتصر استخدام الخدمات والتجهيزات على القاعة المتفق عليها في العقد.</p>
+          <p>3. ملاحظات خاصة بالحفل: <span id="cNotes" class="font-bold text-slate-800">لا يوجد</span></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 text-center text-sm font-bold pt-4">
+          <div>
+            <p class="mb-8">توقيع إدارة كازينو الميريلاند</p>
+            <p class="text-slate-400">........................................</p>
+          </div>
+          <div>
+            <p class="mb-8">توقيع العميل (الطرف الثاني)</p>
+            <p class="text-slate-400">........................................</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. CLIENTS (CRM) ==================== -->
+    <section id="tab-clients" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-black text-white">إدارة العملاء (CRM)</h2>
+        <p class="text-slate-300 text-sm">قاعدة بيانات العملاء موزعين على قاعات الميريلاند مع إرسال رسائل واتساب مباشرة</p>
+      </div>
+      <div id="clientsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== 6. AUTOMATED ALERTS ==================== -->
+    <section id="tab-alerts" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-black text-white">تنبيهات ومواعيد تلقائية</h2>
+        <p class="text-slate-300 text-sm">تنبيهات تلقائية للحفلات القريبة والأقساط المستحقة عبر القاعات الخمس</p>
+      </div>
+      <div id="alertsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 7. SETTINGS, HALLS & BACKUP ==================== -->
+    <section id="tab-settings" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-black text-white">إعدادات الميريلاند، القاعات الـ 5، والخلفيات</h2>
+        <p class="text-slate-300 text-sm">تخصيص بيانات الكازينو، صورة الخلفية العامة، وخلفية كل قاعة عند اختيارها</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-6 rounded-2xl space-y-4">
+          <h3 class="font-bold text-white text-lg">بيانات الكازينو والخلفيات</h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">اسم الكازينو / المجمع</label>
+            <input type="text" id="setBrandName" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">العنوان</label>
+            <input type="text" id="setBrandAddress" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">رقم هاتف الإدارة</label>
+            <input type="text" id="setBrandPhone" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">رابط صورة الخلفية العامة للكازينو (مثال: ./meriland-bg.jpg)</label>
+            <input type="text" id="setDefaultBg" placeholder="./meriland-bg.jpg" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">عتامة الطبقة الداكنة فوق الخلفية (0.5 إلى 0.96)</label>
+            <input type="number" step="0.02" min="0.5" max="0.96" id="setOverlayOpacity" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+          </div>
+          <button onclick="saveSettings()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-6 py-2.5 rounded-xl transition">
+            حفظ إعدادات الكازينو
+          </button>
+        </div>
+
+        <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-6 rounded-2xl space-y-4">
+          <h3 class="font-bold text-white text-lg">تخصيص صور خلفيات القاعات الخمس</h3>
+          <p class="text-xs text-slate-400">عند اختيار قاعة معينة في التقويم أو التقارير، يمكن للنظام عرض صورتها كخلفية للصفحة إذا وضعت رابطها هنا.</p>
+          <div id="hallsBgInputs" class="space-y-3"></div>
+          <button onclick="saveHallsBg()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl transition">
+            حفظ صور خلفيات القاعات
+          </button>
+
+          <div class="pt-4 border-t border-slate-700 space-y-3">
+            <h4 class="font-bold text-white text-sm">النسخ الاحتياطي والبيانات</h4>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadBackup()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition">
+                <i class="fa-solid fa-download"></i>
+                <span>تحميل نسخة احتياطية</span>
+              </button>
+              <label class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-pointer transition">
+                <i class="fa-solid fa-upload"></i>
+                <span>استعادة نسخة</span>
+                <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden">
+              </label>
+              <button onclick="resetDemoData()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/40 font-bold px-4 py-2 rounded-xl text-xs transition">
+                إعادة ضبط بيانات الميريلاند
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: NEW BOOKING ==================== -->
+  <div id="bookingModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+        <h3 class="text-xl font-black text-white">تسجيل حجز جديد - كازينو الميريلاند</h3>
+        <button onclick="closeBookingModal()" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="saveNewBooking(event)" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">اسم العميل / العريس *</label>
+            <input type="text" id="bClientName" required placeholder="مثال: عمرو خالد" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">رقم الهاتف (واتساب) *</label>
+            <input type="tel" id="bClientPhone" required placeholder="01012345678" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">الرقم القومي</label>
+            <input type="text" id="bClientNid" placeholder="14 رقم" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">عدد المدعوين</label>
+            <input type="number" id="bGuests" value="300" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">تاريخ المناسبة *</label>
+            <input type="date" id="bDate" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">القاعة والفترة *</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="bHall" onchange="applyHallDefaultPackage()" class="bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-sm text-white"></select>
+              <select id="bPeriod" class="bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-sm text-white">
+                <option value="مسائي">مسائي</option>
+                <option value="صباحي">صباحي</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-800">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">قيمة باقة القاعة (ج.م)</label>
+            <input type="number" id="bPackagePrice" value="50000" min="0" oninput="calculateModalTotal()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">إضافات خاصة (ج.م)</label>
+            <input type="number" id="bExtras" value="0" min="0" oninput="calculateModalTotal()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">العربون المدفوع الآن (ج.م)</label>
+            <input type="number" id="bDeposit" value="15000" min="0" oninput="calculateModalTotal()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">اسم الباقة وملاحظات التجهيز</label>
+          <input type="text" id="bNotes" placeholder="مثال: باقة الميريلاند الكبرى + بوفيه مفتوح + تصوير + DJ" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+        </div>
+
+        <div class="bg-slate-800 p-4 rounded-xl flex items-center justify-between border border-amber-500/30">
+          <div>
+            <span class="text-xs text-slate-400 block">إجمالي قيمة العقد</span>
+            <span id="modalTotalDisplay" class="text-xl font-black text-amber-400">50,000 ج.م</span>
+          </div>
+          <div class="text-left">
+            <span class="text-xs text-slate-400 block">المتبقي بعد العربون</span>
+            <span id="modalDueDisplay" class="text-lg font-extrabold text-rose-400">35,000 ج.م</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeBookingModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold">إلغاء</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">تأكيد الحجز وإصدار العقد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const defaultData = {
+      settings: {
+        brandName: "كازينو الميريلاند للأفراح والمناسبات",
+        address: "مجمع القاعات الرئيسي - الميريلاند",
+        phone: "01001234567",
+        defaultBg: "./meriland-bg.jpg",
+        overlayOpacity: 0.88
+      },
+      halls: [
+        { id: "h1", name: "قاعة الميريلاند الكبرى", capacity: 500, basePrice: 65000, bgImage: "" },
+        { id: "h2", name: "قاعة الجاردن", capacity: 350, basePrice: 48000, bgImage: "" },
+        { id: "h3", name: "قاعة الكريستال", capacity: 300, basePrice: 42000, bgImage: "" },
+        { id: "h4", name: "قاعة الزمردة", capacity: 250, basePrice: 35000, bgImage: "" },
+        { id: "h5", name: "قاعة الياسمين", capacity: 200, basePrice: 28000, bgImage: "" }
+      ],
+      bookings: [
+        {
+          id: 1001,
+          clientName: "أحمد محمد السيد",
+          clientPhone: "01011223344",
+          clientNid: "29505121601234",
+          guests: 450,
+          date: getFutureDate(3),
+          hall: "قاعة الميريلاند الكبرى",
+          period: "مسائي",
+          packageName: "باقة الميريلاند الملكية",
+          packagePrice: 65000,
+          extrasPrice: 10000,
+          notes: "بوفيه مفتوح + كوشة ملكية + تصوير كامل",
+          paid: 50000
+        },
+        {
+          id: 1002,
+          clientName: "محمود طارق حسن",
+          clientPhone: "01122334455",
+          clientNid: "29708201605678",
+          guests: 300,
+          date: getFutureDate(3),
+          hall: "قاعة الجاردن",
+          period: "مسائي",
+          packageName: "باقة الجاردن الذهبية",
+          packagePrice: 48000,
+          extrasPrice: 4000,
+          notes: "حفل حديقة + إضاءة خاصة",
+          paid: 25000
+        },
+        {
+          id: 1003,
+          clientName: "كريم عادل إبراهيم",
+          clientPhone: "01233445566",
+          clientNid: "29601151609988",
+          guests: 220,
+          date: getFutureDate(10),
+          hall: "قاعة الكريستال",
+          period: "مسائي",
+          packageName: "باقة الكريستال",
+          packagePrice: 42000,
+          extrasPrice: 0,
+          notes: "حفل زفاف كامل",
+          paid: 42000
+        },
+        {
+          id: 1004,
+          clientName: "إسلام حسن علي",
+          clientPhone: "01099887766",
+          clientNid: "29803101601122",
+          guests: 180,
+          date: getFutureDate(14),
+          hall: "قاعة الزمردة",
+          period: "صباحي",
+          packageName: "باقة الزمردة",
+          packagePrice: 35000,
+          extrasPrice: 2000,
+          notes: "كتب كتاب وحفل استقبال",
+          paid: 15000
+        },
+        {
+          id: 1005,
+          clientName: "مصطفى سامي عمر",
+          clientPhone: "01555443322",
+          clientNid: "29411021603344",
+          guests: 160,
+          date: getFutureDate(18),
+          hall: "قاعة الياسمين",
+          period: "مسائي",
+          packageName: "باقة الياسمين",
+          packagePrice: 28000,
+          extrasPrice: 0,
+          notes: "خطوبة عائلية",
+          paid: 10000
+        }
+      ],
+      payments: [
+        { id: 501, bookingId: 1001, clientName: "أحمد محمد السيد", hall: "قاعة الميريلاند الكبرى", date: getFutureDate(-15), amount: 50000, method: "كاش (خزينة الميريلاند)", note: "عربون ودفعة أولى" },
+        { id: 502, bookingId: 1002, clientName: "محمود طارق حسن", hall: "قاعة الجاردن", date: getFutureDate(-10), amount: 25000, method: "انستا باي (InstaPay)", note: "عربون حجز القاعة" },
+        { id: 503, bookingId: 1003, clientName: "كريم عادل إبراهيم", hall: "قاعة الكريستال", date: getFutureDate(-8), amount: 42000, method: "تحويل بنكي", note: "سداد كامل العقد" },
+        { id: 504, bookingId: 1004, clientName: "إسلام حسن علي", hall: "قاعة الزمردة", date: getFutureDate(-5), amount: 15000, method: "كاش (خزينة الميريلاند)", note: "عربون حجز" },
+        { id: 505, bookingId: 1005, clientName: "مصطفى سامي عمر", hall: "قاعة الياسمين", date: getFutureDate(-2), amount: 10000, method: "فودافون كاش / محفظة", note: "عربون حجز" }
+      ]
+    };
+
+    function getFutureDate(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return d.toISOString().split('T')[0];
+    }
+
+    let appData = JSON.parse(localStorage.getItem('merilandCasinoERP_v1')) || defaultData;
+    if (!appData.halls || appData.halls.length < 5) {
+      appData.halls = defaultData.halls;
+    }
+
+    let currentCalendarDate = new Date();
+    let revChartInstance = null;
+    let pkgChartInstance = null;
+
+    function saveData() {
+      localStorage.setItem('merilandCasinoERP_v1', JSON.stringify(appData));
+      refreshAll();
+    }
+
+    function formatCurrency(num) {
+      return Number(num).toLocaleString('ar-EG') + ' ج.م';
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('translate-x-full');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-500', 'text-slate-950', 'font-bold');
+        btn.classList.add('text-slate-300', 'font-semibold');
+      });
+      const activeBtn = document.getElementById('nav-' + tabId);
+      activeBtn.classList.remove('text-slate-300', 'font-semibold');
+      activeBtn.classList.add('bg-amber-500', 'text-slate-950', 'font-bold');
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('translate-x-full');
+      }
+      if (tabId === 'contracts') renderContractPreview();
+    }
+
+    function applyBackground(selectedHallName = 'all') {
+      const opacity = Math.min(0.96, Math.max(0.5, Number(appData.settings.overlayOpacity) || 0.88));
+      document.documentElement.style.setProperty('--bg-overlay-top', `rgba(15, 23, 42, ${opacity - 0.04})`);
+      document.documentElement.style.setProperty('--bg-overlay-bottom', `rgba(15, 23, 42, ${opacity})`);
+
+      let imgUrl = (appData.settings.defaultBg || '').trim();
+      if (selectedHallName && selectedHallName !== 'all') {
+        const hallObj = appData.halls.find(h => h.name === selectedHallName);
+        if (hallObj && hallObj.bgImage && hallObj.bgImage.trim()) {
+          imgUrl = hallObj.bgImage.trim();
+        }
+      }
+
+      if (imgUrl) {
+        document.documentElement.style.setProperty('--current-bg-image', `url('${imgUrl}')`);
+      } else {
+        document.documentElement.style.setProperty('--current-bg-image', 'none');
+      }
+    }
+
+    function populateHallSelects() {
+      const hallNames = appData.halls.map(h => h.name);
+
+      const dashFilter = document.getElementById('dashHallFilter');
+      const prevDash = dashFilter.value || 'all';
+      dashFilter.innerHTML = `<option value="all">كل القاعات (${appData.halls.length} قاعات)</option>` +
+        hallNames.map(n => `<option value="${n}">${n}</option>`).join('');
+      dashFilter.value = hallNames.includes(prevDash) ? prevDash : 'all';
+
+      const calFilter = document.getElementById('calendarHallFilter');
+      const prevCal = calFilter.value || 'all';
+      calFilter.innerHTML = `<option value="all">عرض كل القاعات (${appData.halls.length})</option>` +
+        hallNames.map(n => `<option value="${n}">${n}</option>`).join('');
+      calFilter.value = hallNames.includes(prevCal) ? prevCal : 'all';
+
+      const bookFilter = document.getElementById('bookingFilterHall');
+      const prevBookFilter = bookFilter.value || 'all';
+      bookFilter.innerHTML = `<option value="all">كل القاعات</option>` +
+        hallNames.map(n => `<option value="${n}">${n}</option>`).join('');
+      bookFilter.value = hallNames.includes(prevBookFilter) ? prevBookFilter : 'all';
+
+      const modalHall = document.getElementById('bHall');
+      modalHall.innerHTML = appData.halls.map(h => `<option value="${h.name}" data-price="${h.basePrice}">${h.name}</option>`).join('');
+    }
+
+    // ==================== DASHBOARD ====================
+    function renderDashboard() {
+      const selectedHall = document.getElementById('dashHallFilter').value;
+      applyBackground(selectedHall);
+
+      // 5 Halls Strip
+      const overviewGrid = document.getElementById('hallsOverviewGrid');
+      overviewGrid.innerHTML = appData.halls.map(h => {
+        const hb = appData.bookings.filter(b => b.hall === h.name);
+        const hRev = hb.reduce((sum, b) => sum + b.packagePrice + b.extrasPrice, 0);
+        const isActive = selectedHall === h.name;
+        return `
+          <div onclick="document.getElementById('dashHallFilter').value='${h.name}'; renderDashboard();" class="cursor-pointer p-3.5 rounded-2xl border transition ${isActive ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-800/80 border-slate-700/80 hover:border-amber-500/50'}">
+            <div class="font-extrabold text-white text-sm truncate">${h.name}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">سعة ${h.capacity} فرد • ${hb.length} حجز</div>
+            <div class="text-xs font-bold text-amber-400 mt-1.5">${formatCurrency(hRev)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const list = selectedHall === 'all'
+        ? appData.bookings
+        : appData.bookings.filter(b => b.hall === selectedHall);
+
+      let totalRev = 0, totalCollected = 0, confirmedCount = 0, pendingCount = 0;
+      list.forEach(b => {
+        const total = b.packagePrice + b.extrasPrice;
+        totalRev += total;
+        totalCollected += b.paid;
+        if (b.paid >= total) confirmedCount++;
+        else pendingCount++;
+      });
+
+      const remaining = totalRev - totalCollected;
+      const rate = totalRev > 0 ? Math.round((totalCollected / totalRev) * 100) : 0;
+
+      document.getElementById('kpiTotalRevenue').innerText = formatCurrency(totalRev);
+      document.getElementById('kpiTotalBookings').innerText = `${list.length} حجز مسجل`;
+      document.getElementById('kpiCollected').innerText = formatCurrency(totalCollected);
+      document.getElementById('kpiCollectionRate').innerText = `نسبة التحصيل: ${rate}%`;
+      document.getElementById('kpiRemaining').innerText = formatCurrency(remaining);
+      document.getElementById('kpiConfirmedCount').innerText = `${confirmedCount} حفلة خالصة`;
+      document.getElementById('kpiPendingCount').innerText = `${pendingCount} حجز بأقساط متبقية`;
+
+      const sorted = [...list].sort((a, b) => new Date(a.date) - new Date(b.date));
+      document.getElementById('upcomingTableBody').innerHTML = sorted.slice(0, 6).map(b => {
+        const total = b.packagePrice + b.extrasPrice;
+        const due = total - b.paid;
+        const statusBadge = due <= 0
+          ? `<span class="bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-lg text-xs font-bold">مؤكد وخالص</span>`
+          : `<span class="bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-lg text-xs font-bold">متبقي ${formatCurrency(due)}</span>`;
+        return `
+          <tr class="hover:bg-slate-800/50">
+            <td class="p-4 font-bold text-white">${b.clientName}</td>
+            <td class="p-4 text-slate-300">${b.date}</td>
+            <td class="p-4 text-amber-400 font-semibold">${b.hall} (${b.period})</td>
+            <td class="p-4 text-slate-300">${b.packageName}</td>
+            <td class="p-4 font-bold ${due > 0 ? 'text-rose-400' : 'text-emerald-400'}">${formatCurrency(due)}</td>
+            <td class="p-4">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const ctx1 = document.getElementById('revenueChart').getContext('2d');
+      if (revChartInstance) revChartInstance.destroy();
+
+      const hallLabels = appData.halls.map(h => h.name.replace('قاعة ', ''));
+      const hallTotals = appData.halls.map(h =>
+        appData.bookings.filter(b => b.hall === h.name).reduce((s, b) => s + b.packagePrice + b.extrasPrice, 0)
+      );
+      const hallPaid = appData.halls.map(h =>
+        appData.bookings.filter(b => b.hall === h.name).reduce((s, b) => s + b.paid, 0)
+      );
+
+      revChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: hallLabels,
+          datasets: [
+            { label: 'إجمالي العقود', data: hallTotals, backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'المحصّل الفعلي', data: hallPaid, backgroundColor: '#10b981', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { family: 'Cairo' } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { family: 'Cairo' } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('packagesChart').getContext('2d');
+      if (pkgChartInstance) pkgChartInstance.destroy();
+
+      const hallBookingCounts = appData.halls.map(h =>
+        appData.bookings.filter(b => b.hall === h.name).length
+      );
+
+      pkgChartInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: hallLabels,
+          datasets: [{
+            data: hallBookingCounts,
+            backgroundColor: ['#f59e0b', '#10b981', '#38bdf8', '#a855f7', '#f43f5e'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { family: 'Cairo' } } } }
+        }
+      });
+    }
+
+    // ==================== CALENDAR & BOOKINGS ====================
+    function onCalendarHallChange() {
+      const h = document.getElementById('calendarHallFilter').value;
+      applyBackground(h);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const selectedHall = document.getElementById('calendarHallFilter').value;
+      const year = currentCalendarDate.getFullYear();
+      const month = currentCalendarDate.getMonth();
+      const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+      document.getElementById('calendarMonthLabel').innerText = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const startOffset = (firstDay + 1) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.innerHTML += `<div class="h-16 rounded-xl bg-slate-900/30"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayBookings = appData.bookings.filter(b =>
+          b.date === dateStr && (selectedHall === 'all' || b.hall === selectedHall)
+        );
+
+        let bgClass = "bg-slate-900/80 border-slate-700/60 hover:border-amber-500/50";
+        let badges = "";
+
+        if (dayBookings.length > 0) {
+          const allPaid = dayBookings.every(b => b.paid >= (b.packagePrice + b.extrasPrice));
+          bgClass = allPaid ? "bg-emerald-950/60 border-emerald-500/60" : "bg-amber-950/50 border-amber-500/60";
+          badges = dayBookings.slice(0, 2).map(b => `
+            <div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-slate-950/85 text-white mt-0.5" title="${b.hall} (${b.period}) - ${b.clientName}">
+              ${b.hall.replace('قاعة ', '')} • ${b.period}
+            </div>
+          `).join('');
+          if (dayBookings.length > 2) {
+            badges += `<div class="text-[9px] text-amber-300 font-bold mt-0.5">+${dayBookings.length - 2} أخرى</div>`;
+          }
+        }
+
+        grid.innerHTML += `
+          <div onclick="openBookingModal('${dateStr}', '${selectedHall !== 'all' ? selectedHall : ''}')" class="min-h-[72px] p-1.5 rounded-xl border ${bgClass} cursor-pointer transition flex flex-col justify-between">
+            <span class="text-xs font-extrabold text-slate-300">${day}</span>
+            <div>${badges}</div>
+          </div>
+        `;
+      }
+    }
+
+    function changeMonth(step) {
+      currentCalendarDate.setMonth(currentCalendarDate.getMonth() + step);
+      renderCalendar();
+    }
+
+    function renderBookings() {
+      const search = document.getElementById('bookingSearch').value.toLowerCase();
+      const hallFilter = document.getElementById('bookingFilterHall').value;
+      const statusFilter = document.getElementById('bookingFilterStatus').value;
+
+      const filtered = appData.bookings.filter(b => {
+        if (hallFilter !== 'all' && b.hall !== hallFilter) return false;
+        const total = b.packagePrice + b.extrasPrice;
+        const isConfirmed = b.paid >= total;
+        if (statusFilter === 'confirmed' && !isConfirmed) return false;
+        if (statusFilter === 'deposit' && isConfirmed) return false;
+        return b.clientName.toLowerCase().includes(search) ||
+               b.clientPhone.includes(search) ||
+               b.hall.toLowerCase().includes(search) ||
+               String(b.id).includes(search);
+      });
+
+      document.getElementById('bookingsTableBody').innerHTML = filtered.map(b => {
+        const total = b.packagePrice + b.extrasPrice;
+        const due = total - b.paid;
+        return `
+          <tr class="hover:bg-slate-800/50">
+            <td class="p-4 font-bold text-amber-400">#${b.id}</td>
+            <td class="p-4">
+              <div class="font-bold text-white">${b.clientName}</div>
+              <div class="text-xs text-slate-400">${b.clientPhone}</div>
+            </td>
+            <td class="p-4">
+              <div class="font-bold text-slate-200">${b.date}</div>
+              <div class="text-xs text-slate-400">فترة ${b.period}</div>
+            </td>
+            <td class="p-4 font-semibold text-amber-300">${b.hall}</td>
+            <td class="p-4">
+              <div class="text-white font-semibold">${b.packageName}</div>
+              <div class="text-xs text-slate-400">إضافات: ${formatCurrency(b.extrasPrice)}</div>
+            </td>
+            <td class="p-4 font-bold text-white">${formatCurrency(total)}</td>
+            <td class="p-4 font-bold text-emerald-400">${formatCurrency(b.paid)}</td>
+            <td class="p-4 font-bold ${due > 0 ? 'text-rose-400' : 'text-slate-400'}">${formatCurrency(due)}</td>
+            <td class="p-4 flex items-center gap-2">
+              <button onclick="viewContractFor(${b.id})" title="عرض العقد" class="p-2 rounded-lg bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-amber-400 transition">
+                <i class="fa-solid fa-file-contract"></i>
+              </button>
+              <button onclick="deleteBooking(${b.id})" title="حذف الحجز" class="p-2 rounded-lg bg-slate-700 hover:bg-rose-500 text-rose-400 hover:text-white transition">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Modal Logic
+    function openBookingModal(prefillDate = '', prefillHall = '') {
+      document.getElementById('bookingModal').classList.remove('hidden');
+      document.getElementById('bookingModal').classList.add('flex');
+      if (prefillDate) document.getElementById('bDate').value = prefillDate;
+      if (prefillHall) {
+        document.getElementById('bHall').value = prefillHall;
+        applyHallDefaultPackage();
+      } else {
+        calculateModalTotal();
+      }
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+      document.getElementById('bookingModal').classList.remove('flex');
+    }
+
+    function applyHallDefaultPackage() {
+      const hallName = document.getElementById('bHall').value;
+      const hallObj = appData.halls.find(h => h.name === hallName);
+      if (hallObj) {
+        document.getElementById('bPackagePrice').value = hallObj.basePrice;
+      }
+      calculateModalTotal();
+    }
+
+    function calculateModalTotal() {
+      const pkgPrice = Number(document.getElementById('bPackagePrice').value) || 0;
+      const extras = Number(document.getElementById('bExtras').value) || 0;
+      const deposit = Number(document.getElementById('bDeposit').value) || 0;
+      const total = pkgPrice + extras;
+      const due = Math.max(0, total - deposit);
+
+      document.getElementById('modalTotalDisplay').innerText = formatCurrency(total);
+      document.getElementById('modalDueDisplay').innerText = formatCurrency(due);
+    }
+
+    function saveNewBooking(e) {
+      e.preventDefault();
+      const date = document.getElementById('bDate').value;
+      const hall = document.getElementById('bHall').value;
+      const period = document.getElementById('bPeriod').value;
+
+      const conflict = appData.bookings.find(b => b.date === date && b.hall === hall && b.period === period);
+      if (conflict) {
+        alert(`⚠️ تنبيه تضارب مواعيد!\n${hall} محجوزة بالفعل في نفس التاريخ (${date}) للفترة (${period}) باسم العميل: ${conflict.clientName}. يمكنك اختيار قاعة أخرى في الميريلاند أو فترة مختلفة.`);
+        return;
+      }
+
+      const packagePrice = Number(document.getElementById('bPackagePrice').value) || 0;
+      const extrasPrice = Number(document.getElementById('bExtras').value) || 0;
+      const deposit = Number(document.getElementById('bDeposit').value) || 0;
+      const newId = appData.bookings.length > 0 ? Math.max(...appData.bookings.map(b => b.id)) + 1 : 1001;
+      const notesVal = document.getElementById('bNotes').value.trim();
+
+      const newBooking = {
+        id: newId,
+        clientName: document.getElementById('bClientName').value,
+        clientPhone: document.getElementById('bClientPhone').value,
+        clientNid: document.getElementById('bClientNid').value || 'غير مسجل',
+        guests: Number(document.getElementById('bGuests').value) || 200,
+        date,
+        hall,
+        period,
+        packageName: `باقة ${hall}`,
+        packagePrice,
+        extrasPrice,
+        notes: notesVal || 'تجهيزات قياسية للقاعة',
+        paid: deposit
+      };
+
+      appData.bookings.push(newBooking);
+
+      if (deposit > 0) {
+        const payId = appData.payments.length > 0 ? Math.max(...appData.payments.map(p => p.id)) + 1 : 501;
+        appData.payments.push({
+          id: payId,
+          bookingId: newId,
+          clientName: newBooking.clientName,
+          hall,
+          date: new Date().toISOString().split('T')[0],
+          amount: deposit,
+          method: 'كاش (خزينة الميريلاند)',
+          note: 'عربون حجز ' + hall + ' - عقد #' + newId
+        });
+      }
+
+      saveData();
+      closeBookingModal();
+      e.target.reset();
+      alert('✅ تم تسجيل الحجز في ' + hall + ' بنجاح!');
+    }
+
+    function deleteBooking(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الحجز نهائياً؟')) return;
+      appData.bookings = appData.bookings.filter(b => b.id !== id);
+      appData.payments = appData.payments.filter(p => p.bookingId !== id);
+      saveData();
+    }
+
+    // ==================== PAYMENTS ====================
+    function renderPayments() {
+      const select = document.getElementById('payBookingId');
+      select.innerHTML = appData.bookings.map(b => {
+        const due = (b.packagePrice + b.extrasPrice) - b.paid;
+        return `<option value="${b.id}">#${b.id} - ${b.clientName} (${b.hall} | متبقي: ${formatCurrency(due)})</option>`;
+      }).join('');
+      updateSelectedBookingDue();
+
+      document.getElementById('paymentsCountLabel').innerText = `${appData.payments.length} إيصال مسجل`;
+      document.getElementById('paymentsTableBody').innerHTML = [...appData.payments].reverse().map(p => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="p-4 font-bold text-amber-400">#${p.id}</td>
+          <td class="p-4">
+            <div class="font-bold text-white">${p.clientName}</div>
+            <div class="text-xs text-amber-300">${p.hall || ''}</div>
+          </td>
+          <td class="p-4 text-slate-300">${p.date}</td>
+          <td class="p-4 font-extrabold text-emerald-400">${formatCurrency(p.amount)}</td>
+          <td class="p-4 text-slate-300">${p.method}</td>
+          <td class="p-4 text-slate-400 text-xs">${p.note}</td>
+          <td class="p-4">
+            <button onclick="viewContractFor(${p.bookingId})" class="text-xs bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-white px-3 py-1.5 rounded-lg font-bold transition">
+              كشف حساب
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateSelectedBookingDue() {
+      const id = Number(document.getElementById('payBookingId').value);
+      const b = appData.bookings.find(item => item.id === id);
+      if (!b) return;
+      const due = (b.packagePrice + b.extrasPrice) - b.paid;
+      document.getElementById('selectedBookingDueText').innerText = `المبلغ المتبقي على العميل (${b.hall}): ${formatCurrency(due)}`;
+    }
+
+    function addPayment(e) {
+      e.preventDefault();
+      const bookingId = Number(document.getElementById('payBookingId').value);
+      const amount = Number(document.getElementById('payAmount').value);
+      const method = document.getElementById('payMethod').value;
+      const note = document.getElementById('payNote').value || 'دفعة قسط';
+
+      const booking = appData.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      booking.paid += amount;
+      const payId = appData.payments.length > 0 ? Math.max(...appData.payments.map(p => p.id)) + 1 : 501;
+
+      appData.payments.push({
+        id: payId,
+        bookingId,
+        clientName: booking.clientName,
+        hall: booking.hall,
+        date: new Date().toISOString().split('T')[0],
+        amount,
+        method,
+        note
+      });
+
+      saveData();
+      e.target.reset();
+      alert('✅ تم تسجيل الدفعة بنجاح!');
+    }
+
+    // ==================== CONTRACTS ====================
+    function renderContractSelect() {
+      const select = document.getElementById('contractBookingSelect');
+      select.innerHTML = appData.bookings.map(b => `<option value="${b.id}">عقد #${b.id} - ${b.clientName} (${b.hall})</option>`).join('');
+    }
+
+    function viewContractFor(bookingId) {
+      switchTab('contracts');
+      document.getElementById('contractBookingSelect').value = bookingId;
+      renderContractPreview();
+    }
+
+    function renderContractPreview() {
+      const id = Number(document.getElementById('contractBookingSelect').value);
+      const b = appData.bookings.find(item => item.id === id);
+      if (!b) return;
+
+      document.getElementById('printBrandName').innerText = appData.settings.brandName;
+      document.getElementById('printBrandAddress').innerText = 'العنوان: ' + appData.settings.address;
+      document.getElementById('printBrandPhone').innerText = 'هاتف الإدارة: ' + appData.settings.phone;
+
+      document.getElementById('cContractNo').innerText = '#' + b.id;
+      document.getElementById('cIssueDate').innerText = new Date().toLocaleDateString('ar-EG');
+      document.getElementById('cClientName').innerText = b.clientName;
+      document.getElementById('cClientPhone').innerText = b.clientPhone;
+      document.getElementById('cClientNid').innerText = b.clientNid;
+      document.getElementById('cEventDate').innerText = b.date;
+      document.getElementById('cHallPeriod').innerText = `${b.hall} - فترة ${b.period}`;
+      document.getElementById('cGuests').innerText = b.guests;
+      document.getElementById('cNotes').innerText = b.notes;
+
+      const total = b.packagePrice + b.extrasPrice;
+      const due = total - b.paid;
+
+      document.getElementById('cItemsBody').innerHTML = `
+        <tr>
+          <td class="p-3 border border-slate-300 font-bold">${b.packageName}</td>
+          <td class="p-3 border border-slate-300">حجز ${b.hall} (${b.period}) لعدد ${b.guests} مدعو</td>
+          <td class="p-3 border border-slate-300 text-left font-bold">${formatCurrency(b.packagePrice)}</td>
+        </tr>
+        <tr>
+          <td class="p-3 border border-slate-300 font-bold">إضافات وتجهيزات خاصة</td>
+          <td class="p-3 border border-slate-300">${b.notes}</td>
+          <td class="p-3 border border-slate-300 text-left font-bold">${formatCurrency(b.extrasPrice)}</td>
+        </tr>
+      `;
+
+      document.getElementById('cTotal').innerText = formatCurrency(total);
+      document.getElementById('cPaid').innerText = formatCurrency(b.paid);
+      document.getElementById('cDue').innerText = formatCurrency(due);
+    }
+
+    // ==================== CLIENTS (CRM) ====================
+    function renderClients() {
+      document.getElementById('clientsGrid').innerHTML = appData.bookings.map(b => {
+        const total = b.packagePrice + b.extrasPrice;
+        const due = total - b.paid;
+        const waPhone = b.clientPhone.startsWith('0') ? '2' + b.clientPhone : b.clientPhone;
+        const waMsg = encodeURIComponent(`أهلاً بك أستاذ ${b.clientName} من إدارة ${appData.settings.brandName}، نؤكد لكم حجز (${b.hall}) بتاريخ ${b.date}.`);
+
+        return `
+          <div class="bg-slate-800/85 backdrop-blur border border-slate-700/80 p-5 rounded-2xl flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-start justify-between">
+                <div>
+                  <h3 class="font-extrabold text-white text-lg">${b.clientName}</h3>
+                  <p class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-phone ml-1"></i> ${b.clientPhone}</p>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${due <= 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">
+                  ${due <= 0 ? 'خالص السداد' : 'عليه قسط'}
+                </span>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-700/60 text-xs space-y-1.5 text-slate-300">
+                <p><span class="text-slate-400">القاعة:</span> <strong class="text-amber-300">${b.hall}</strong> (${b.period})</p>
+                <p><span class="text-slate-400">التاريخ:</span> ${b.date}</p>
+                <p><span class="text-slate-400">المتبقي:</span> <strong class="text-rose-400">${formatCurrency(due)}</strong></p>
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 transition">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+                <span>تواصل واتساب</span>
+              </a>
+              <button onclick="viewContractFor(${b.id})" class="px-3 py-2.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-xl transition">
+                العقد
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== AUTOMATED ALERTS ====================
+    function renderAlerts() {
+      const today = new Date();
+      const alerts = [];
+
+      appData.bookings.forEach(b => {
+        const eventDate = new Date(b.date);
+        const diffDays = Math.ceil((eventDate - today) / (1000 * 60 * 60 * 24));
+        const total = b.packagePrice + b.extrasPrice;
+        const due = total - b.paid;
+        const waPhone = b.clientPhone.startsWith('0') ? '2' + b.clientPhone : b.clientPhone;
+
+        if (diffDays >= 0 && diffDays <= 7) {
+          const msg = encodeURIComponent(`مرحباً أستاذ ${b.clientName}، نذكركم باقتراب موعد مناسبتكم في ${appData.settings.brandName} (${b.hall}) يوم ${b.date} (متبقي ${diffDays} أيام).`);
+          alerts.push({
+            type: 'event',
+            title: `تنبيه اقتراب موعد في ${b.hall} (${b.clientName})`,
+            desc: `متبقي ${diffDays} أيام على الحفل بتاريخ ${b.date} (${b.period}). الملاحظات: ${b.notes}`,
+            waLink: `https://wa.me/${waPhone}?text=${msg}`,
+            btnText: 'إرسال تذكير واتساب'
+          });
+        }
+
+        if (due > 0 && diffDays >= 0 && diffDays <= 15) {
+          const msg = encodeURIComponent(`مرحباً أستاذ ${b.clientName}، تذكير من إدارة ${appData.settings.brandName} بخصوص القسط المتبقي لحجز (${b.hall}) بتاريخ ${b.date} وقيمته ${formatCurrency(due)}.`);
+          alerts.push({
+            type: 'payment',
+            title: `قسط متبقي على ${b.clientName} (${formatCurrency(due)})`,
+            desc: `القاعة: ${b.hall} • موعد المناسبة: ${b.date}.`,
+            waLink: `https://wa.me/${waPhone}?text=${msg}`,
+            btnText: 'مطالبة القسط واتساب'
+          });
+        }
+      });
+
+      document.getElementById('alertBadge').innerText = alerts.length;
+      const container = document.getElementById('alertsContainer');
+
+      if (alerts.length === 0) {
+        container.innerHTML = `<div class="bg-slate-800/85 border border-slate-700 p-8 rounded-2xl text-center text-slate-400">لا توجد تنبيهات عاجلة حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = alerts.map(a => `
+        <div class="bg-slate-800/85 backdrop-blur border ${a.type === 'payment' ? 'border-rose-500/40' : 'border-amber-500/40'} p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl ${a.type === 'payment' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'} flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid ${a.type === 'payment' ? 'fa-bell-concierge' : 'fa-calendar-day'}"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-white text-base">${a.title}</h4>
+              <p class="text-sm text-slate-300 mt-1">${a.desc}</p>
+            </div>
+          </div>
+          <a href="${a.waLink}" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-3 rounded-xl flex items-center justify-center gap-2 shrink-0 transition">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>${a.btnText}</span>
+          </a>
+        </div>
+      `).join('');
+    }
+
+    // ==================== SETTINGS & EXPORT ====================
+    function loadSettingsUI() {
+      const shortBrand = appData.settings.brandName.split(' ').slice(0, 2).join(' ');
+      document.getElementById('brandNameDesktop').innerText = shortBrand || "كازينو الميريلاند";
+      document.getElementById('brandNameMobile').innerText = appData.settings.brandName;
+
+      document.getElementById('setBrandName').value = appData.settings.brandName;
+      document.getElementById('setBrandAddress').value = appData.settings.address;
+      document.getElementById('setBrandPhone').value = appData.settings.phone;
+      document.getElementById('setDefaultBg').value = appData.settings.defaultBg || '';
+      document.getElementById('setOverlayOpacity').value = appData.settings.overlayOpacity || 0.88;
+
+      document.getElementById('hallsBgInputs').innerHTML = appData.halls.map((h, idx) => `
+        <div>
+          <label class="block text-xs font-bold text-amber-300 mb-1">${h.name}</label>
+          <input type="text" id="hallBg_${idx}" value="${h.bgImage || ''}" placeholder="رابط صورة خلفية ${h.name} (اختياري)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+      `).join('');
+    }
+
+    function saveSettings() {
+      appData.settings.brandName = document.getElementById('setBrandName').value;
+      appData.settings.address = document.getElementById('setBrandAddress').value;
+      appData.settings.phone = document.getElementById('setBrandPhone').value;
+      appData.settings.defaultBg = document.getElementById('setDefaultBg').value.trim();
+      appData.settings.overlayOpacity = Number(document.getElementById('setOverlayOpacity').value) || 0.88;
+      saveData();
+      alert('✅ تم حفظ إعدادات كازينو الميريلاند بنجاح!');
+    }
+
+    function saveHallsBg() {
+      appData.halls.forEach((h, idx) => {
+        const val = document.getElementById(`hallBg_${idx}`).value.trim();
+        h.bgImage = val;
+      });
+      saveData();
+      alert('✅ تم حفظ خلفيات القاعات الخمس بنجاح!');
+    }
+
+    function exportCSV() {
+      let csv = "\uFEFFرقم العقد,اسم العميل,الهاتف,التاريخ,القاعة,الفترة,الباقة,الإجمالي,المدفوع,المتبقي\n";
+      appData.bookings.forEach(b => {
+        const total = b.packagePrice + b.extrasPrice;
+        const due = total - b.paid;
+        csv += `${b.id},"${b.clientName}","${b.clientPhone}",${b.date},"${b.hall}","${b.period}","${b.packageName}",${total},${b.paid},${due}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `تقرير_كازينو_الميريلاند_${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `نسخة_احتياطية_الميريلاند.json`;
+      link.click();
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          appData = JSON.parse(evt.target.result);
+          saveData();
+          alert('✅ تم استعادة النسخة الاحتياطية بنجاح!');
+        } catch (err) {
+          alert('❌ ملف غير صالح!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      if (!confirm('سيتم إعادة ضبط البيانات التجريبية لكازينو الميريلاند، هل أنت متأكد؟')) return;
+      localStorage.removeItem('merilandCasinoERP_v1');
+      location.reload();
+    }
+
+    function refreshAll() {
+      populateHallSelects();
+      loadSettingsUI();
+      renderDashboard();
+      renderCalendar();
+      renderBookings();
+      renderPayments();
+      renderContractSelect();
+      renderClients();
+      renderAlerts();
+    }
+
+    window.addEventListener('DOMContentLoaded', refreshAll);
+  </script>
+</body>
+</html>
